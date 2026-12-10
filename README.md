@@ -72,3 +72,9 @@ Because the project uses standard HTML5, CSS3, and Vanilla JavaScript (without E
 - Silberschatz, A., Galvin, P. B., & Gagne, G. — *Operating System Concepts* (Deadlocks: Deadlock Avoidance & Banker's Algorithm).
 - Tanenbaum, A. S., & Bos, H. — *Modern Operating Systems* (Deadlock Avoidance and Safe/Unsafe States).
 - Dijkstra, E. W. (1965) — *Cooperating Sequential Processes* (EWD123).
+
+## Author & Academic Information
+
+- **Project:** Simulation of Edsger Dijkstra's Banker's Algorithm
+- **Domain:** Operating Systems Programming and Principles Course Project
+- **Author:** Kolli Sai Siddu
