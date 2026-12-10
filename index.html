@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banker's Algorithm — Deadlock Avoidance Simulation</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("banker-theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <!-- Top Horizontal Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <a href="#home" class="brand" data-nav-target="home" title="Go to Home"
+        aria-label="Banker's Algorithm — Go to Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </span>
+        <span class="brand-title">Banker's Algorithm</span>
+      </a>
+
+      <nav id="topNav" class="top-nav" aria-label="Primary navigation">
+        <a href="#home" class="nav-link active" data-page="home">Home</a>
+        <a href="#introduction" class="nav-link" data-page="introduction">Introduction</a>
+        <a href="#learn" class="nav-link" data-page="learn">Learn</a>
+        <a href="#configuration" class="nav-link" data-page="configuration">Configuration</a>
+        <a href="#simulation" class="nav-link" data-page="simulation">Simulation</a>
+        <a href="#resource-requests" class="nav-link" data-page="resource-requests">Resource Requests</a>
+        <a href="#analysis" class="nav-link" data-page="analysis">Analysis</a>
+        <a href="#test-cases" class="nav-link" data-page="test-cases">Test Cases</a>
+        <a href="#references" class="nav-link" data-page="references">References</a>
+      </nav>
+
+      <div class="navbar-actions">
+        <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle Light/Dark theme"
+          title="Switch Light / Dark theme">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeToggleLabel" class="theme-toggle-label">Light</span>
+        </button>
+
+        <button type="button" id="navToggle" class="nav-toggle" aria-label="Toggle navigation menu"
+          aria-expanded="false" aria-controls="topNav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Container (Only active page is visible) -->
+  <main class="page-container" id="mainContent">
+
+    <!-- 1. Home Page -->
+    <section id="page-home" class="page-view active" data-page="home">
+      <div class="hero-card card">
+        <div class="hero-eyebrow">Operating Systems Simulation</div>
+        <h1 class="hero-title">Banker's Algorithm</h1>
+        <p class="hero-subtitle">
+          An interactive educational platform for Edsger Dijkstra's deadlock avoidance algorithm.
+          Configure system resources, step through safety verification, and test dynamic resource
+          requests in real time.
+        </p>
+        <div class="hero-actions">
+          <a href="#configuration" class="btn btn-primary">Start with Configuration</a>
+          <a href="#simulation" class="btn btn-secondary">Open Simulator</a>
+          <a href="#learn" class="btn btn-ghost">Learn the Algorithm</a>
+        </div>
+        <div class="hero-highlights">
+          <div class="hero-pill">
+            <span class="hero-pill-dot dot-indigo"></span>
+            <span><strong>Deadlock Avoidance:</strong> Verify safe execution orders before granting resources</span>
+          </div>
+          <div class="hero-pill">
+            <span class="hero-pill-dot dot-teal"></span>
+            <span><strong>Live Matrix Trace:</strong> Watch <span class="mono">Work</span>, <span
+                class="mono">Finish</span>, and <span class="mono">Need</span> update step by step</span>
+          </div>
+          <div class="hero-pill">
+            <span class="hero-pill-dot dot-emerald"></span>
+            <span><strong>Request Sandbox:</strong> Compare original vs. tentative states on resource requests</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-md">
+        <div class="section-header compact">
+          <h2>What This Simulation Does</h2>
+          <p>
+            Configure processes and reusable resource matrices, step through the Safety Algorithm with
+            live <span class="mono">Work</span> and <span class="mono">Finish</span> tracking, and
+            test how the operating system evaluates dynamic resource requests.
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-step">
+            <span class="step-num">01</span>
+            <h3>Configure</h3>
+            <p>Load a preset or enter custom <span class="mono">Allocation</span>, <span class="mono">Max</span>, and
+              <span class="mono">Available</span> values.
+            </p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">02</span>
+            <h3>Verify Safety</h3>
+            <p>Run the Safety Algorithm to inspect <span class="mono">Need = Max − Allocation</span> and initialize
+              <span class="mono">Work</span>.
+            </p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">03</span>
+            <h3>Step Through</h3>
+            <p>Use Next and Previous controls to watch processes execute, release resources, and form a safe sequence.
+            </p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">04</span>
+            <h3>Test Requests</h3>
+            <p>Submit dynamic resource requests and compare original vs. tentative states before granting.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-nav-grid mt-md">
+        <a href="#configuration" class="quick-card card">
+          <span class="quick-tag">Setup</span>
+          <h3>System Configuration</h3>
+          <p>Edit processes, resource types, matrices, and load built-in presets.</p>
+        </a>
+        <a href="#simulation" class="quick-card card">
+          <span class="quick-tag">Execute</span>
+          <h3>Safety Simulation</h3>
+          <p>Step-by-step trace of <span class="mono">Work</span>, <span class="mono">Finish</span>, and process
+            execution.</p>
+        </a>
+        <a href="#resource-requests" class="quick-card card">
+          <span class="quick-tag">Experiment</span>
+          <h3>Resource Requests</h3>
+          <p>Test whether a process request keeps the system safe or must be denied.</p>
+        </a>
+        <a href="#learn" class="quick-card card">
+          <span class="quick-tag">Study</span>
+          <h3>Learning Hub &amp; Flowchart</h3>
+          <p>Data structures explorer, numerical walkthrough, and algorithm flowchart.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Introduction Page -->
+    <section id="page-introduction" class="page-view" data-page="introduction">
+      <div class="page-header">
+        <h1>Introduction to Banker's Algorithm</h1>
+        <p>Theoretical foundations of deadlock, deadlock avoidance, and the banker analogy.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>What is Deadlock?</h3>
+          <p>
+            In a multiprogramming operating system, multiple processes compete for a finite number of
+            reusable system resources (such as printers, memory frames, tape drives, or I/O devices).
+          </p>
+          <p>
+            A <strong>deadlock</strong> occurs when a set of processes are permanently blocked because
+            each process holds at least one resource and waits indefinitely for another resource
+            currently held by a different process in the same set.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>What is Deadlock Avoidance?</h3>
+          <p>
+            Unlike <em>deadlock prevention</em> (which restricts how requests can be made) or
+            <em>deadlock detection and recovery</em> (which allows deadlocks to occur and resolves them afterward),
+            <strong>deadlock avoidance</strong> checks each resource allocation dynamically before granting it.
+          </p>
+          <p>
+            To do this, the operating system requires advance knowledge of each process's maximum resource
+            requirements. Before granting a request, the OS verifies that the resulting state remains a
+            <strong>safe state</strong>.
+          </p>
+        </article>
+      </div>
+
+      <div class="card mt-md">
+        <h3>Why is it called Banker's Algorithm?</h3>
+        <p>
+          Proposed by Edsger W. Dijkstra in 1965, the algorithm is modeled after a small-town banker
+          managing a fixed amount of cash across several customers with pre-approved credit limits.
+          The banker grants a loan only when the remaining cash reserve still guarantees that every
+          customer can eventually complete their transactions and repay what they borrowed.
+          Similarly, an operating system allocates limited resources only when all processes can still
+          complete safely.
+        </p>
+      </div>
+
+      <div class="card mt-md">
+        <h3>Prerequisites &amp; Key Terminology</h3>
+        <div class="grid-2 matrix-concept-grid">
+          <div class="concept-item">
+            <h4>Processes (<span class="mono">P₀, P₁, …, Pₙ₋₁</span>)</h4>
+            <p>Independent executing programs competing for shared system resources.</p>
+          </div>
+          <div class="concept-item">
+            <h4>Resource Types &amp; Instances</h4>
+            <p>Categories of reusable resources (e.g., 3 identical printers or 10 memory frames), each tracked as an
+              integer instance count.</p>
+          </div>
+          <div class="concept-item">
+            <h4>Maximum Resource Requirement</h4>
+            <p>The upper bound of each resource type a process may request during its execution, declared before
+              execution begins.</p>
+          </div>
+          <div class="concept-item">
+            <h4>Safe Sequence</h4>
+            <p>An ordering <span class="mono">⟨P₁, P₂, …, Pₙ⟩</span> in which every process can satisfy its remaining
+              need using currently available resources plus resources released by preceding processes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Learn Page -->
+    <section id="page-learn" class="page-view" data-page="learn">
+      <div class="page-header">
+        <h1>Learn the Algorithm</h1>
+        <p>Algorithm definition, data structures explorer, numerical walkthrough, safe vs. unsafe states, and flowchart.
+        </p>
+      </div>
+
+      <!-- 3.0 What is Banker's Algorithm? -->
+      <div class="card learn-definition-card">
+        <div class="matrix-card-header">
+          <h3>What is Banker's Algorithm?</h3>
+          <span class="badge badge-neutral">Definition &amp; Purpose</span>
+        </div>
+        <p>
+          <strong>Banker's Algorithm</strong> is a <span class="term-highlight">Deadlock Avoidance</span> algorithm
+          used by operating systems to allocate resources to processes safely. Before granting a resource request,
+          it checks whether the resulting system state remains a <span class="term-highlight">Safe State</span>,
+          meaning that there exists at least one <span class="term-highlight">Safe Sequence</span> in which all
+          processes can complete their execution without entering a deadlock.
+        </p>
+
+        <div class="grid-2 matrix-concept-grid">
+          <div class="concept-item">
+            <h4>Purpose of Banker's Algorithm</h4>
+            <ul class="clean-list">
+              <li>Avoid deadlocks through careful resource allocation.</li>
+              <li>Ensure the system remains in a <span class="term-highlight">Safe State</span>.</li>
+              <li>Find a <span class="term-highlight">Safe Sequence</span> in which all processes can complete.</li>
+              <li>Evaluate resource requests before granting them.</li>
+            </ul>
+          </div>
+          <div class="concept-item">
+            <h4>Where is it used?</h4>
+            <p>
+              It is a resource-allocation algorithm and model designed for environments where resource types
+              have multiple reusable instances (such as printers, memory frames, or tape drives) and each
+              process's maximum resource demands are known in advance.
+            </p>
+            <p class="text-muted mt-sm">
+              See <a href="#introduction">Introduction</a> for the banker analogy and deadlock avoidance prerequisites.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3A. Data Structures Explorer -->
+      <div class="card mt-md">
+        <h3>Data Structures Explorer (<span class="mono">n = 3</span> Processes, <span class="mono">m = 2</span>
+          Resources)</h3>
+        <p class="text-muted">
+          All six structures below use the same running example: <span class="mono">P0, P1, P2</span> competing for
+          resources <span class="mono">R0, R1</span>.
+        </p>
+        <div class="grid-2 matrix-concept-grid">
+          <div class="concept-item">
+            <h4>1. Allocation Matrix <span class="mono">[n × m]</span></h4>
+            <p><strong>Represents:</strong> Resources currently held by each process.</p>
+            <p><strong>Why required:</strong> Shows what each process will release back to the system when it finishes.
+            </p>
+            <p><strong>During execution:</strong> Remains constant during a safety check; increases on a granted
+              request.</p>
+            <p class="mono example-pill">Example: P0=[1, 0], P1=[0, 1], P2=[2, 1]</p>
+          </div>
+          <div class="concept-item">
+            <h4>2. Maximum Matrix <span class="mono">[n × m]</span></h4>
+            <p><strong>Represents:</strong> Maximum total demand each process may ever request.</p>
+            <p><strong>Why required:</strong> Establishes the worst-case upper bound needed for deadlock avoidance.</p>
+            <p><strong>During execution:</strong> Declared upfront and stays fixed while the process runs.</p>
+            <p class="mono example-pill">Example: P0=[3, 1], P1=[1, 1], P2=[2, 2]</p>
+          </div>
+          <div class="concept-item">
+            <h4>3. Need Matrix <span class="mono">[n × m]</span></h4>
+            <p><strong>Represents:</strong> Remaining resources each process still requires (<span class="mono">Max −
+                Allocation</span>).</p>
+            <p><strong>Why required:</strong> Determines whether a process can finish with the currently available work.
+            </p>
+            <p><strong>During execution:</strong> Fixed during a safety check; decreases when a request is granted.</p>
+            <p class="mono example-pill">Example: P0=[2, 1], P1=[1, 0], P2=[0, 1]</p>
+          </div>
+          <div class="concept-item">
+            <h4>4. Available Vector <span class="mono">[m]</span></h4>
+            <p><strong>Represents:</strong> Free, unallocated instances of each resource type in the system.</p>
+            <p><strong>Why required:</strong> Serves as the starting pool of resources before simulating any
+              completions.</p>
+            <p><strong>During execution:</strong> Unchanged during safety check; decreases when a request is granted.
+            </p>
+            <p class="mono example-pill">Example: Available = [1, 0]</p>
+          </div>
+          <div class="concept-item">
+            <h4>5. Work Vector <span class="mono">[m]</span></h4>
+            <p><strong>Represents:</strong> Simulated pool of available resources as processes finish.</p>
+            <p><strong>Why required:</strong> Tracks hypothetical resource releases without altering real <span
+                class="mono">Available</span>.</p>
+            <p><strong>During execution:</strong> Starts as <span class="mono">Available</span> and grows by <span
+                class="mono">Allocation[i]</span> each time <span class="mono">P<sub>i</sub></span> finishes.</p>
+            <p class="mono example-pill">Example: [1, 0] → [1, 1] → [3, 2] → [4, 2]</p>
+          </div>
+          <div class="concept-item">
+            <h4>6. Finish Array <span class="mono">[n]</span></h4>
+            <p><strong>Represents:</strong> Boolean flags tracking whether each process can complete.</p>
+            <p><strong>Why required:</strong> Prevents running the same process twice and verifies if all processes
+              finish.</p>
+            <p><strong>During execution:</strong> All <span class="mono">false</span> initially; <span
+                class="mono">Finish[i]</span> flips to <span class="mono">true</span> when <span
+                class="mono">P<sub>i</sub></span> executes.</p>
+            <p class="mono example-pill">Example: [false, false, false] → [true, true, true]</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B. Safety Algorithm Walkthrough -->
+      <div class="card mt-md">
+        <h3>Safety Algorithm Walkthrough (Numerical Example)</h3>
+        <p class="text-muted">
+          Tracing the <span class="mono">3 × 2</span> example above step by step shows why the algorithm scans in
+          multiple passes.
+        </p>
+        <ol class="algo-steps-list">
+          <li><strong>Calculate Need:</strong> <span class="mono">Need = Max − Allocation</span> gives <span
+              class="mono">P0=[2,1], P1=[1,0], P2=[0,1]</span>.</li>
+          <li><strong>Initialize Work:</strong> Set <span class="mono">Work = Available = [1, 0]</span>.</li>
+          <li><strong>Initialize Finish:</strong> Set <span class="mono">Finish = [false, false, false]</span>.</li>
+          <li><strong>Find an eligible process (Pass 1):</strong> Check <span class="mono">P0</span>: <span
+              class="mono">Need[0]=[2,1] &gt; Work=[1,0]</span> (skipped). Check <span class="mono">P1</span>: <span
+              class="mono">Need[1]=[1,0] ≤ [1,0]</span> (eligible).</li>
+          <li><strong>Simulate completion &amp; release:</strong> <span class="mono">P1</span> finishes and releases
+            <span class="mono">Allocation[1]=[0,1]</span>.
+          </li>
+          <li><strong>Update Work &amp; Finish:</strong> <span class="mono">Work = [1,0] + [0,1] = [1,1]</span>; <span
+              class="mono">Finish = [false, true, false]</span>. Next in Pass 1, <span class="mono">P2</span> has <span
+              class="mono">Need[2]=[0,1] ≤ [1,1]</span> → executes! <span class="mono">Work = [3,2]</span>, <span
+              class="mono">Finish = [false, true, true]</span>.</li>
+          <li><strong>Repeat in Pass 2:</strong> A single pass is not enough because <span class="mono">P0</span> was
+            skipped earlier when <span class="mono">Work</span> was smaller. In Pass 2, <span class="mono">Need[0]=[2,1]
+              ≤ Work=[3,2]</span> now succeeds, updating <span class="mono">Work = [4,2]</span> and <span
+              class="mono">Finish = [true, true, true]</span>.</li>
+          <li><strong>Final Decision:</strong> Every entry in <span class="mono">Finish</span> is <span
+              class="mono">true</span>, so the system is <strong>Safe</strong> with sequence <span class="mono">P1 → P2
+              → P0</span>.</li>
+        </ol>
+      </div>
+
+      <!-- 3C. Safe vs Unsafe State Comparison -->
+      <div class="card mt-md">
+        <h3>Safe vs. Unsafe State Comparison</h3>
+        <div class="grid-2">
+          <div class="callout callout-safe">
+            <strong>Safe State</strong>
+            <p class="mt-sm">
+              There exists at least one safe sequence in which every process can obtain its remaining
+              <span class="mono">Need</span> when its turn arrives, finish execution, and release its
+              allocated resources. Provided processes stay within their declared maximum claims and the
+              system makes safe allocation decisions, deadlock is avoided.
+            </p>
+          </div>
+          <div class="callout callout-unsafe">
+            <strong>Unsafe State</strong>
+            <p class="mt-sm">
+              No guaranteed safe sequence exists. An unsafe state is <strong>not necessarily deadlocked yet</strong>
+              (processes might release resources early without requesting their full <span class="mono">Max</span>),
+              but if processes do request their maximum claims, deadlock can occur.
+            </p>
+          </div>
+        </div>
+        <div class="state-diagram mt-md" aria-label="State space diagram showing Safe, Unsafe, and Deadlock regions">
+          <div class="state-zone zone-safe">
+            <span class="zone-title">Safe States</span>
+            <span class="zone-desc">Guaranteed safe sequence exists (Banker's Algorithm allows only these)</span>
+          </div>
+          <span class="seq-arrow">→</span>
+          <div class="state-zone zone-unsafe">
+            <span class="zone-title">Unsafe States</span>
+            <span class="zone-desc">No guaranteed safe sequence (Requests leading here are denied)</span>
+          </div>
+          <span class="seq-arrow">→</span>
+          <div class="state-zone zone-deadlock">
+            <span class="zone-title">Deadlock</span>
+            <span class="zone-desc">Subset of unsafe states where processes are permanently blocked</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D. Safety Algorithm Flowchart -->
+      <div class="card mt-md">
+        <h3>Safety Algorithm Flowchart</h3>
+        <p class="text-muted">Control flow of the Safety Algorithm executed during both safety checks and resource
+          request evaluations.</p>
+        <div class="flowchart-wrap">
+          <svg viewBox="0 0 680 560" class="flowchart-svg" role="img" aria-label="Banker's Safety Algorithm Flowchart">
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8" />
+              </marker>
+            </defs>
+
+            <!-- Start -->
+            <rect x="260" y="12" width="160" height="38" rx="19" class="fc-node fc-terminal" />
+            <text x="340" y="36" text-anchor="middle" class="fc-text">Start</text>
+            <line x1="340" y1="50" x2="340" y2="74" class="fc-line" marker-end="url(#arrowHead)" />
+
+            <!-- Init Work & Finish -->
+            <rect x="195" y="76" width="290" height="48" rx="8" class="fc-node" />
+            <text x="340" y="97" text-anchor="middle" class="fc-text">Initialize Work = Available</text>
+            <text x="340" y="115" text-anchor="middle" class="fc-sub">Finish[i] = false for all 0 ≤ i &lt; n</text>
+            <line x1="340" y1="124" x2="340" y2="148" class="fc-line" marker-end="url(#arrowHead)" />
+
+            <!-- Find process -->
+            <rect x="185" y="150" width="310" height="48" rx="8" class="fc-node" />
+            <text x="340" y="171" text-anchor="middle" class="fc-text">Find unfinished process Pᵢ</text>
+            <text x="340" y="189" text-anchor="middle" class="fc-sub">such that Finish[i] == false and Need[i] ≤
+              Work</text>
+            <line x1="340" y1="198" x2="340" y2="224" class="fc-line" marker-end="url(#arrowHead)" />
+
+            <!-- Decision 1: Suitable process exists? -->
+            <polygon points="340,226 465,270 340,314 215,270" class="fc-node fc-decision" />
+            <text x="340" y="266" text-anchor="middle" class="fc-text">Suitable Pᵢ</text>
+            <text x="340" y="283" text-anchor="middle" class="fc-text">exists?</text>
+
+            <!-- Yes branch (Right) -->
+            <line x1="465" y1="270" x2="515" y2="270" class="fc-line" marker-end="url(#arrowHead)" />
+            <text x="488" y="262" text-anchor="middle" class="fc-label-yes">Yes</text>
+
+            <rect x="517" y="232" width="150" height="76" rx="8" class="fc-node fc-safe-box" />
+            <text x="592" y="256" text-anchor="middle" class="fc-text">Release resources</text>
+            <text x="592" y="274" text-anchor="middle" class="fc-sub">Work += Allocation[i]</text>
+            <text x="592" y="292" text-anchor="middle" class="fc-sub">Finish[i] = true</text>
+
+            <!-- Loop back from Release resources to Find process -->
+            <polyline points="592,232 592,174 497,174" fill="none" class="fc-line" marker-end="url(#arrowHead)" />
+
+            <!-- No branch (Down) -->
+            <line x1="340" y1="314" x2="340" y2="348" class="fc-line" marker-end="url(#arrowHead)" />
+            <text x="356" y="335" class="fc-label-no">No</text>
+
+            <!-- Decision 2: All Finish[i] == true? -->
+            <polygon points="340,350 465,394 340,438 215,394" class="fc-node fc-decision" />
+            <text x="340" y="390" text-anchor="middle" class="fc-text">All Finish[i]</text>
+            <text x="340" y="407" text-anchor="middle" class="fc-text">== true?</text>
+
+            <!-- Safe (Left) -->
+            <line x1="215" y1="394" x2="155" y2="394" class="fc-line" marker-end="url(#arrowHead)" />
+            <text x="185" y="386" text-anchor="middle" class="fc-label-yes">Yes</text>
+            <rect x="25" y="370" width="128" height="48" rx="8" class="fc-node fc-safe-box" />
+            <text x="89" y="399" text-anchor="middle" class="fc-text">SAFE STATE</text>
+
+            <!-- Unsafe (Right) -->
+            <line x1="465" y1="394" x2="525" y2="394" class="fc-line" marker-end="url(#arrowHead)" />
+            <text x="495" y="386" text-anchor="middle" class="fc-label-no">No</text>
+            <rect x="527" y="370" width="128" height="48" rx="8" class="fc-node fc-unsafe-box" />
+            <text x="591" y="399" text-anchor="middle" class="fc-text">UNSAFE STATE</text>
+
+            <!-- Merge to End -->
+            <polyline points="89,418 89,474 340,474" fill="none" class="fc-line" />
+            <polyline points="591,418 591,474 340,474" fill="none" class="fc-line" />
+            <line x1="340" y1="474" x2="340" y2="504" class="fc-line" marker-end="url(#arrowHead)" />
+
+            <!-- End -->
+            <rect x="260" y="506" width="160" height="38" rx="19" class="fc-node fc-terminal" />
+            <text x="340" y="530" text-anchor="middle" class="fc-text">End</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Configuration Page -->
+    <section id="page-configuration" class="page-view" data-page="configuration">
+      <div class="page-header">
+        <h1>System Configuration</h1>
+        <p>Define the number of processes, resource types, and Allocation, Max, and Available values.</p>
+      </div>
+      <div class="card">
+        <div class="config-toolbar">
+          <div class="form-group">
+            <label for="processCountInput">Processes (<span class="mono">n</span>, 1–10)</label>
+            <div class="num-stepper">
+              <button type="button" class="step-btn" data-step-target="processCountInput" data-step="-1"
+                aria-label="Decrease process count">−</button>
+              <input type="number" id="processCountInput" min="1" max="10" step="1" value="5" />
+              <button type="button" class="step-btn" data-step-target="processCountInput" data-step="1"
+                aria-label="Increase process count">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="resourceCountInput">Resource Types (<span class="mono">m</span>, 1–6)</label>
+            <div class="num-stepper">
+              <button type="button" class="step-btn" data-step-target="resourceCountInput" data-step="-1"
+                aria-label="Decrease resource count">−</button>
+              <input type="number" id="resourceCountInput" min="1" max="6" step="1" value="3" />
+              <button type="button" class="step-btn" data-step-target="resourceCountInput" data-step="1"
+                aria-label="Increase resource count">+</button>
+            </div>
+          </div>
+          <div class="form-group config-preset-group">
+            <label for="presetSelect">Example Scenario</label>
+            <select id="presetSelect"></select>
+          </div>
+        </div>
+
+        <p id="presetDescription" class="preset-description"></p>
+
+        <details class="help-panel">
+          <summary>Input Guide: What each field and matrix represents</summary>
+          <div class="help-grid">
+            <div><strong>Number of Processes (<span class="mono">n</span>):</strong> Competing processes identified as
+              <span class="mono">P0, P1, P2…</span>
+            </div>
+            <div><strong>Resource Types (<span class="mono">m</span>):</strong> Distinct resource categories, each shown
+              as a matrix column (<span class="mono">R0, R1…</span>).</div>
+            <div><strong>Allocation Matrix:</strong> Resource instances currently held by each process.</div>
+            <div><strong>Maximum Matrix:</strong> Maximum demand each process may request (<span class="mono">Allocation
+                ≤ Max</span>).</div>
+            <div><strong>Available Vector:</strong> Currently unallocated instances of each resource type.</div>
+            <div><strong>Need Matrix:</strong> Remaining resources required (<span class="mono">Need = Max −
+                Allocation</span>), auto-calculated and read-only.</div>
+          </div>
+          <p class="help-note">
+            <strong>Note:</strong> Valid inputs that result in an unsafe state (such as <span class="mono">Available =
+              0</span> or partial completion) are accepted so the simulator can demonstrate why no complete safe
+            sequence exists.
+          </p>
+        </details>
+
+        <div id="validationBanner" class="validation-box hidden" role="alert"></div>
+
+        <div id="matricesContainer" class="matrices-layout"></div>
+
+        <div class="config-actions">
+          <button type="button" id="configRunBtn" class="btn btn-primary">Start Safety Simulation</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Simulation Page -->
+    <section id="page-simulation" class="page-view" data-page="simulation">
+      <div class="page-header">
+        <h1>Interactive Safety Simulation</h1>
+        <p>Step through Banker's Safety Algorithm and inspect Work, Finish, and Safe Sequence updates.</p>
+      </div>
+
+      <div class="sim-workspace-grid">
+        <!-- Left / Main Evaluation Column -->
+        <div class="sim-main-col">
+          <div id="currentStepBanner" class="step-banner">
+            Click <strong>Start / Run Simulation</strong> or <strong>Auto Play</strong> to execute Banker's Safety
+            Algorithm step by step.
+          </div>
+
+          <div class="card mt-md">
+            <div class="matrix-card-header">
+              <h3>Process Evaluation Table</h3>
+              <span class="badge badge-neutral">Live State</span>
+            </div>
+            <div id="simProcessTableContainer" class="table-wrap sim-table-scroll">
+              <p class="text-muted">Process states (<span class="mono">Allocation</span>, <span class="mono">Max</span>,
+                <span class="mono">Need</span>, <span class="mono">Finish</span>) will be highlighted here during each
+                step.
+              </p>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <h3>Work Vector &amp; Finish Array</h3>
+            <div id="workFinishContainer">
+              <p class="text-muted">Run the simulation to inspect live <span class="mono">Work</span> and <span
+                  class="mono">Finish[]</span> updates.</p>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <h3>Step-by-Step Execution Trace</h3>
+            <div id="traceLogContainer">
+              <p class="text-muted">Detailed comparison logs (<span class="mono">Need[i] ≤ Work</span>) for each
+                evaluated process will be displayed here.</p>
+            </div>
+          </div>
+
+          <details class="help-panel mt-md">
+            <summary>Simulation Guide: Understanding Work, Finish, and Unsafe States</summary>
+            <ul class="help-list">
+              <li><strong>Work:</strong> Tracks resources currently available during safety checking (starts equal to
+                <span class="mono">Available</span>).
+              </li>
+              <li><strong>Finish:</strong> Boolean array indicating whether each process has completed in the simulated
+                sequence.</li>
+              <li><strong>Execution Rule:</strong> A process can execute when <span class="mono">Need[i] ≤ Work</span>;
+                its <span class="mono">Allocation[i]</span> is then returned to <span class="mono">Work</span>.</li>
+              <li><strong>Unsafe State vs. Deadlock:</strong> An unsafe state does <em>not</em> mean a deadlock has
+                already occurred—it means the OS cannot guarantee safe completion for all processes if they request
+                their full maximums.</li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- Right / Sticky Controls & Status Column -->
+        <aside class="sim-side-col">
+          <div class="card sim-controls-card">
+            <div class="matrix-card-header">
+              <h3>Execution Controls</h3>
+              <span id="stepIndicator" class="badge badge-neutral">Not started</span>
+            </div>
+
+            <div class="sim-progress-track" aria-label="Simulation progress">
+              <div id="simProgressBar" class="sim-progress-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="sim-btn-stack">
+              <button type="button" id="startSimBtn" class="btn btn-primary btn-full">Start / Run Simulation</button>
+              <button type="button" id="autoPlayBtn" class="btn btn-teal btn-full">Auto Play</button>
+              <div class="sim-nav-pair">
+                <button type="button" id="prevStepBtn" class="btn btn-secondary" disabled>Previous</button>
+                <button type="button" id="nextStepBtn" class="btn btn-secondary" disabled>Next</button>
+              </div>
+              <button type="button" id="resetSimBtn" class="btn btn-ghost btn-full" disabled>Reset Simulation</button>
+            </div>
+
+            <div class="form-group mt-md">
+              <label for="speedSelect">Playback Speed</label>
+              <select id="speedSelect">
+                <option value="0.5">0.5× (Slow)</option>
+                <option value="1" selected>1× (Default)</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2× (Fast)</option>
+                <option value="3">3× (Very Fast)</option>
+              </select>
+            </div>
+
+            <div class="subcard mt-md">
+              <h3>Sequence &amp; Final Result</h3>
+              <div id="safeSequenceContainer">
+                <p class="text-muted">Execution sequence and final Safe / Unsafe state will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 6. Resource Requests Page -->
+    <section id="page-resource-requests" class="page-view" data-page="resource-requests">
+      <div class="page-header">
+        <h1>Resource Request Simulation</h1>
+        <p>Test whether a dynamic resource request from a process can be safely granted.</p>
+      </div>
+
+      <div class="req-workspace-grid">
+        <!-- Left Column: Request Configuration -->
+        <div class="card">
+          <div class="matrix-card-header">
+            <h3>Request Configuration</h3>
+            <span class="badge badge-neutral">Input</span>
+          </div>
+
+          <div class="config-toolbar">
+            <div class="form-group">
+              <label for="reqProcessSelect">Requesting Process</label>
+              <select id="reqProcessSelect"></select>
+            </div>
+            <div class="form-group req-info-group">
+              <span class="req-info-label">Selected Process Need</span>
+              <span id="reqProcessNeedDisplay" class="mono req-info-value">—</span>
+            </div>
+            <div class="form-group req-info-group">
+              <span class="req-info-label">Currently Available</span>
+              <span id="reqAvailableDisplay" class="mono req-info-value">—</span>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <h3>Request Vector (<span class="mono">Request[P<sub>i</sub>]</span>)</h3>
+            <div id="reqInputsContainer" class="req-inputs-row"></div>
+          </div>
+
+          <div id="reqValidationBanner" class="validation-box hidden mt-md" role="alert"></div>
+
+          <div class="req-actions mt-md">
+            <button type="button" id="reloadPresetBtn" class="btn btn-ghost">Reload Original Preset</button>
+            <button type="button" id="checkRequestBtn" class="btn btn-primary">Check Resource Request</button>
+          </div>
+
+          <details class="help-panel mt-md">
+            <summary>How Resource Requests Are Evaluated</summary>
+            <ul class="help-list">
+              <li>A process requests additional instances of one or more resource types.</li>
+              <li>First, the algorithm checks <span class="mono">Request ≤ Need[P<sub>i</sub>]</span> (process cannot
+                exceed its declared maximum).</li>
+              <li>Next, it checks <span class="mono">Request ≤ Available</span> (resources must currently be free).</li>
+              <li>Finally, it tentatively allocates the resources and runs the Safety Algorithm—granting the request
+                only if the resulting state remains safe.</li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- Right Column: Request Evaluation -->
+        <div class="card">
+          <div class="matrix-card-header">
+            <h3>Request Evaluation</h3>
+            <span class="badge badge-neutral">Output</span>
+          </div>
+          <div id="reqResultContainer">
+            <p class="text-muted">Select a process, enter requested resource quantities, and click <strong>Check
+                Resource Request</strong> to see original vs. tentative state comparisons and the safety decision.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Analysis Page -->
+    <section id="page-analysis" class="page-view" data-page="analysis">
+      <div class="page-header">
+        <h1>Mathematical Analysis</h1>
+        <p>Complexity derivation, memory footprint, and practical assumptions of Banker's Algorithm.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Time &amp; Space Complexity</h3>
+          <ul class="clean-list">
+            <li>
+              <strong>Time Complexity:</strong> <span class="mono">O(n² · m)</span><br />
+              <span class="text-muted">
+                Why <span class="mono">O(n² · m)</span>? In the worst case, each pass finishes only one process
+                (for example, when processes become eligible in reverse order <span class="mono">P<sub>n-1</sub>, …,
+                  P<sub>0</sub></span>).
+                This requires up to <span class="mono">n</span> passes, scanning up to <span class="mono">n</span>
+                unfinished
+                processes per pass (<span class="mono">n + (n−1) + … + 1 = n(n+1)/2 = O(n²)</span> process checks).
+                Each check compares an <span class="mono">m</span>-element <span class="mono">Need[i]</span> vector
+                against
+                <span class="mono">Work</span> in <span class="mono">O(m)</span> time, yielding <span class="mono">O(n²
+                  · m)</span> total operations.
+              </span>
+            </li>
+            <li>
+              <strong>Space Complexity:</strong> <span class="mono">O(n · m)</span> (core) / <span class="mono">O(n² ·
+                (n + m))</span> (with full trace)<br />
+              <span class="text-muted">
+                <span class="mono">Allocation</span>, <span class="mono">Maximum</span>, and <span
+                  class="mono">Need</span> each use
+                <span class="mono">n × m</span> integers (<span class="mono">O(n · m)</span>). <span
+                  class="mono">Work</span> uses
+                <span class="mono">O(m)</span> and <span class="mono">Finish</span> uses <span class="mono">O(n)</span>.
+                For educational step-by-step playback, storing independent snapshots of <span class="mono">Work</span>
+                and
+                <span class="mono">Finish</span> across up to <span class="mono">O(n²)</span> evaluations adds <span
+                  class="mono">O(n² · (n + m))</span> trace storage.
+              </span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Limitations &amp; Assumptions</h3>
+          <ul class="clean-list">
+            <li>
+              <strong>Advance Maximum Claims:</strong> Every process must declare its maximum resource demand upfront,
+              which is rarely known in dynamic general-purpose workloads.
+            </li>
+            <li>
+              <strong>Manageable Fixed Counts:</strong> Assumes the number of processes (<span class="mono">n</span>)
+              and total resource instances (<span class="mono">m</span>) remain fixed during evaluation.
+            </li>
+            <li>
+              <strong>Safety Check Overhead:</strong> Running an <span class="mono">O(n² · m)</span> safety simulation
+              on every resource request adds CPU overhead under high request rates.
+            </li>
+            <li>
+              <strong>Controlled Allocation Environments:</strong> Best suited for closed or predictable
+              real-time/embedded systems where resource allocation can be strictly mediated.
+            </li>
+            <li>
+              <strong>Real-World Alternatives:</strong> General-purpose operating systems often rely on
+              resource-specific locking protocols, lock ordering, timeouts, and detection tools rather than applying
+              Banker's Algorithm globally.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8. Test Cases Page -->
+    <section id="page-test-cases" class="page-view" data-page="test-cases">
+      <div class="page-header">
+        <h1>Test Cases &amp; Validation</h1>
+        <p>Built-in preset scenarios, expected outputs, and input constraints enforced by the simulator.</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Preset / Scenario</th>
+                <th>Dimensions</th>
+                <th>Expected Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>TC-01</td>
+                <td>Classic Safe Example (<span class="mono">classic-safe</span>)</td>
+                <td class="mono">5 × 3</td>
+                <td><span class="status-pill status-safe">Safe State</span> (<span class="mono">P1 → P3 → P4 → P0 →
+                    P2</span>)</td>
+              </tr>
+              <tr>
+                <td>TC-02</td>
+                <td>Unsafe State Example (<span class="mono">unsafe-state</span>)</td>
+                <td class="mono">4 × 3</td>
+                <td><span class="status-pill status-unsafe">Unsafe State</span> (<span class="mono">P0</span> runs, then
+                  stuck)</td>
+              </tr>
+              <tr>
+                <td>TC-03</td>
+                <td>Zero Available Example (<span class="mono">zero-available</span>)</td>
+                <td class="mono">3 × 2</td>
+                <td><span class="status-pill status-safe">Safe State</span> (<span class="mono">P0 → P1 → P2</span>)
+                </td>
+              </tr>
+              <tr>
+                <td>TC-04</td>
+                <td>Safe Resource Request (<span class="mono">safe-request</span>, <span class="mono">P1:
+                    [1,0,2]</span>)</td>
+                <td class="mono">5 × 3</td>
+                <td><span class="status-pill status-safe">Request Granted</span></td>
+              </tr>
+              <tr>
+                <td>TC-05</td>
+                <td>Unsafe Resource Request (<span class="mono">unsafe-request</span>, <span class="mono">P0:
+                    [2,3,0]</span>)</td>
+                <td class="mono">5 × 3</td>
+                <td><span class="status-pill status-unsafe">Request Denied</span> (State rolled back)</td>
+              </tr>
+              <tr>
+                <td>TC-06</td>
+                <td>Invalid Input (<span class="mono">Allocation &gt; Max</span>, negative, or empty)</td>
+                <td class="mono">Any</td>
+                <td><span class="status-pill status-neutral">Validation Error</span> (Blocked before execution)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. References Page -->
+    <section id="page-references" class="page-view" data-page="references">
+      <div class="page-header">
+        <h1>References</h1>
+        <p>Academic sources and foundational literature for Banker's Algorithm and deadlock avoidance.</p>
+      </div>
+      <div class="card">
+        <ul class="clean-list">
+          <li>Silberschatz, A., Galvin, P. B., &amp; Gagne, G. — <em>Operating System Concepts</em> (Chapter on
+            Deadlocks: Deadlock Avoidance &amp; Banker's Algorithm).</li>
+          <li>Tanenbaum, A. S., &amp; Bos, H. — <em>Modern Operating Systems</em> (Deadlock Avoidance and Safe/Unsafe
+            States).</li>
+          <li>Dijkstra, E. W. (1965) — <em>Cooperating Sequential Processes</em> (EWD123, original formulation of the
+            Banker's Algorithm).</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p><strong>Banker's Algorithm</strong> — Operating Systems Simulation</p>
+    </footer>
+  </main>
+
+  <!-- Scripts loaded in dependency order (no ES modules for direct file:// compatibility) -->
+  <script src="js/presets.js"></script>
+  <script src="js/algorithm.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
